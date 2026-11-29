@@ -136,6 +136,11 @@
                opacity calc(.3s * var(--slow)) ease;
   }
   .choice-glow.on{ opacity:1; }
+  /* senza colore proprio (Slick e Wet hanno data-glow) il bottone resta pieno come --luce e cambia solo l'alone: viola della chat */
+  .choice-glow.colore-chat{
+    box-shadow:0 0 0 1px var(--luce), 0 0 18px 3px rgba(160,99,243,.55), 0 0 30px 6px rgba(204,102,222,.22),
+               inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+  }
   .choice-glow.no-anim{ transition:none; }
   select.field{
     width:100%; font-family:var(--font-body); font-size:14px; padding:10px 12px; border-radius:var(--radius-sm);

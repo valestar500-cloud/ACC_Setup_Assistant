@@ -91,6 +91,7 @@ function placeGlow(container, animate){
   // colore proprio del bottone (Slick giallo, Wet azzurro); senza, vale --luce
   if(active.dataset.glow) glow.style.setProperty('--glow-c', active.dataset.glow);
   else glow.style.removeProperty('--glow-c');
+  glow.classList.toggle('colore-chat', !active.dataset.glow);   // senza colore proprio: la sfumatura viola della chat
   if(instant){ void glow.offsetWidth; glow.classList.remove('no-anim'); }
   glow.classList.add('on');
 }
