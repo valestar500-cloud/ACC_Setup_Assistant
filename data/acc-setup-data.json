@@ -6007,9 +6007,9 @@
       "temperatura_gomme": ["gomm* cald*", "gomm* fredd*", "gomm* bollent*", "temperatur* gomm*", "surriscald*", "gomm* scald*", "pression* gomm*", "gomm* anterior* cald*"]
     },
     "fasi": {
-      "ingresso": ["ingress*", "entr*" , "inser*" , "turn in", "inizio curva", "inizio della curva", "quando sterzo", "rilasc* del*", "fren*", "chiu*", "trail braking"],
+      "ingresso": ["ingress*", "entr*" , "inser*" , "turn in", "inizio curva", "inizio della curva", "quando sterzo", "rilasc* del*", "rilasc* del gas", "rilasc* il gas", "lift off", "alzo il gas", "lascio il gas", "mollo il gas", "fren*", "chiu*", "trail braking"],
       "apex": ["apex", "centr* curva", "centr* della curva", "meta curva", "meta della curva", "in mezzo alla curva", "corda", "percorrenza", "a centro curva", "punto di corda"],
-      "uscita": ["uscit*", "esco", "uscendo", "accelero", "accelerando", "accelerazione", "acceleratore", "riaccelero", "riapro", "riaprendo", "apr*", "gas", "trazione", "rilancio"]
+      "uscita": ["uscit*", "esco", "uscendo", "accelero", "accelerando", "accelerazione", "acceleratore", "riaccelero", "riapr*", "apr*", "do gas", "trazione", "rilancio"]
     },
     "velocita": {
       "bassa": ["curv* lent*", "lent* curv*", "tornant*", "forcell*", "hairpin", "bassa", "bass*"],
