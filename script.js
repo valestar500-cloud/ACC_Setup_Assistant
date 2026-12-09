@@ -2710,6 +2710,7 @@ function updateFaseVisibility(){
   if(apri){
     apri.hidden = modalitaTesto;
     apri.textContent = bottoniAperti ? 'Nascondi i bottoni' : 'Oppure scegli con i bottoni';
+    apri.classList.toggle('aperto', bottoniAperti);
   }
 }
 
@@ -2793,7 +2794,7 @@ let resultsGlow = null, resultsGlowOpen = false;
 // Punto di partenza della luce: il bottone «Mostra i consigli» o, se i consigli li ha fatti partire la chat, la scheda della chat
 // (con il suo raggio, così sembra che i consigli escano da lì).
 function ctaRectInResults(origine){
-  const el0 = document.getElementById(origine === 'chat' ? 'testo-apri' : 'show-btn');
+  const el0 = document.getElementById(origine === 'chat' ? 'blocco-problema' : 'show-btn');   // dalla chat: il riquadro luminoso intero
   const b = el0.getBoundingClientRect();
   const panel = document.getElementById('results');
   const r = panel.getBoundingClientRect();

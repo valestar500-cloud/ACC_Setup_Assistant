@@ -72,10 +72,11 @@
   .principio-corpo-in p{ margin:4px 0 0; max-width:90ch; }
   main{
     max-width:1120px; margin:0 auto; padding:0 20px 60px;
-    display:grid; grid-template-columns:400px 1fr; gap:24px;
+    display:grid; grid-template-columns:400px minmax(0, 1fr); gap:24px;
   }
+  main > section{ min-width:0; }
   @media (max-width:860px){
-    main{grid-template-columns:1fr;}
+    main{grid-template-columns:minmax(0, 1fr);}   /* senza minmax(0, …) una riga più larga dello schermo allarga la colonna e la pagina scorre di lato */
   }
   /* telefono: margini laterali ridotti e schede con la foto (condizioni, pista, auto) un po' più larghe del pannello */
   @media (max-width:600px){
@@ -102,7 +103,12 @@
     padding:20px;
   }
   .blocco-problema{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
-  .blocco-problema .testo-box{ margin-top:0; }
+  /* il blocco del passo 2 è il riquadro luminoso della chat (bordo che gira + alone), largo come gli altri blocchi; con i bottoni aperti si allunga */
+  .blocco.testo-box{ margin-top:0; padding:20px 20px 0; border-radius:var(--radius-scheda);
+    background:linear-gradient(150deg, var(--vetro), color-mix(in srgb, var(--vetro) 55%, transparent)); }
+  .blocco.testo-box::before{ opacity:.24; }
+  .blocco.testo-box:focus-within::before{ opacity:.24; }
+  .blocco.testo-box:has(.testo-apri:hover)::before{ opacity:.4; }
   .step:last-of-type{ margin-bottom:0; }
   .step-label{
     display:flex; align-items:baseline; gap:8px; margin-bottom:10px;
@@ -781,7 +787,7 @@
   .testo-titolo{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text); }
   h2.testo-titolo{ margin:0; font-size:15px; }
   /* scheda nella pagina (com'era la prima versione: titolo, campo e «Capisci»): campo e bottone sono finti, al clic si apre la finestra della chat (come il calcolatore) */
-  .testo-apri{ display:block; width:100%; box-sizing:border-box; text-align:left; font:inherit; font-size:14px; color:var(--text); cursor:text; transition:opacity calc(.15s * var(--slow)) ease; }
+  .testo-apri{ border-radius:var(--radius-sm); display:block; width:100%; box-sizing:border-box; text-align:left; font:inherit; font-size:14px; color:var(--text); cursor:text; transition:opacity calc(.15s * var(--slow)) ease; }
   .testo-apri:focus-visible{ outline:2px solid color-mix(in srgb, var(--text) 55%, transparent); outline-offset:3px; }
   .testo-apri.nascosto{ opacity:0; pointer-events:none; }
   .testo-form.testo-form-finto{ flex-direction:row; align-items:center; margin-top:10px; pointer-events:none; }
@@ -794,6 +800,9 @@
   .testo-apri:hover .testo-invia{ background-position:100% 0; box-shadow:0 0 20px rgba(160,99,243,.6); }
   .testo-riepilogo{ margin-top:10px; padding:0 4px; }
   .testo-bottoni-pagina{ display:inline-block; margin:6px 0 0; }
+  /* «Oppure scegli con i bottoni»: link piccolo in fondo al riquadro luminoso (sotto i bottoni, quando sono aperti) */
+  #bottoni-apri{ display:block; margin:0 0 18px; }
+  #bottoni-apri[hidden]{ display:none; }
   /* finestra della chat: più larga del calcolatore, con la stessa cornice luminosa (l'alone esce dal bordo: niente overflow) */
   .chat-modal{ width:min(680px, 100%); overflow:visible; max-height:none; padding:20px; border-radius:var(--radius-scheda); margin-top:0;
     box-shadow:0 24px 60px rgba(0,0,0,.35); }
