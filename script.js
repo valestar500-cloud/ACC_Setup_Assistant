@@ -2164,6 +2164,14 @@ function renderResults(){
       : '<ul class="avviso-auto-lista">' + verificaPrima.map(t => '<li>' + escapeHtml(t) + '</li>').join('') + '</ul>') + '</div>';
   }
 
+  // avviso «controlla le pressioni» (dati: meta.avviso_pressioni): solo per i problemi elencati (sotto e sovrasterzo in curva)
+  const avvP = DATA.meta.avviso_pressioni;
+  if(avvP && avvP.problemi.includes(state.problema)){
+    const cond = DATA.condizioni && DATA.condizioni[state.gommeTipo === 'wet' ? 'wet' : 'slick'];
+    html += '<div class="principio avviso-auto"><b>' + escapeHtml(avvP.titolo) + ':</b> '
+      + escapeHtml(avvP.testo.replace('{pressione}', cond && cond.pressione ? cond.pressione : 'di riferimento')) + '</div>';
+  }
+
   const curvaSc = curvaScelta();
   if(curvaSc){
     html += '<div class="tecnica-guida"><h3 class="tecnica-guida-title">Tecnica di guida · ' + escapeHtml(curvaSc.nome) + '</h3><ul>';
@@ -2190,6 +2198,10 @@ function renderResults(){
       html += '<div class="azione-testo">' + escapeHtml(w.testo) + '</div>';
       html += '<div class="azione-meta"><span class="tag">' + escapeHtml(w.parametro) + '</span></div>';
       html += '</div></div>';
+    });
+    // avvisi che valgono solo in certe condizioni (es. molto bagnato): note, non azioni con quantità
+    (wet.avvisi || []).filter(w => !nonDisp.has(w.parametro)).forEach(w=>{
+      html += '<div class="principio avviso-auto wet-avviso">' + escapeHtml(w.testo) + '</div>';
     });
     html += '</div>';
   }

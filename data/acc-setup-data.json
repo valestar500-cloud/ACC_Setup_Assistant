@@ -1,5 +1,11 @@
 {
   "meta": {
+    "avviso_pressioni": {
+      "problemi": ["sottosterzo_curva", "sovrasterzo_curva"],
+      "titolo": "Controlla le pressioni",
+      "testo": "Prima di cambiare l'assetto controlla le pressioni delle gomme (a caldo, finestra {pressione}): se sono fuori range il sotto o il sovrasterzo possono dipendere da quelle e non dall'assetto.",
+      "fonte": "Indicazione del PDF «Edriver 101»; aggiunta come avviso, non come azione (richiesta di Vale)"
+    },
     "simulatore": "Assetto Corsa Competizione",
     "versione_schema": "0.59",
     "descrizione": "Knowledge base per la diagnosi del setup: sintomo + fase/condizione -> azioni consigliate, pesate da priorità, regime, pista e auto",
@@ -4622,6 +4628,15 @@
           "direzione": "riduci",
           "testo": "Chiudi i brake duct: con la pioggia le temperature sono più basse e così freni e gomme restano più caldi."
         }
+      ],
+      "avvisi": [
+        {
+          "id": "wet_potenza_freni",
+          "parametro": "brake_torque",
+          "quando": "molto bagnato",
+          "testo": "Se è molto bagnato, riduci la potenza frenante del 5% (da 100% a 95%): sull'asfalto così scivoloso le ruote si bloccano più facilmente.",
+          "fonte": "Valore scelto da Vale: nessuna fonte ACC affidabile dà una percentuale (Coach Dave e Traxion non ne parlano; nei setup dei piloti la potenza è sempre al 100%)"
+        }
       ]
     }
   },
@@ -4820,6 +4835,16 @@
             "regime": "meccanico",
             "priorita": 3,
             "percentuale_regolazione": "lieve"
+          },
+          {
+            "id": "if_rett_molle_ant",
+            "parametro": "molle_ant",
+            "direzione": "aumenta",
+            "testo": "Irrigidisci molla anteriore",
+            "regime": "meccanico",
+            "priorita": 3,
+            "percentuale_regolazione": "lieve",
+            "nota_informativa": "Meno beccheggio in frenata: con le molle anteriori troppo morbide il carico si sposta in avanti troppo in fretta e il posteriore si alleggerisce."
           }
         ],
         "priorita_parametri": [
@@ -4842,6 +4867,7 @@
             "livello": 3,
             "parametri": [
               "molle_post",
+                "molle_ant",
               "ride_height_post",
               "toe_ant"
             ]
@@ -5981,7 +6007,7 @@
       "temperatura_gomme": ["gomm* cald*", "gomm* fredd*", "gomm* bollent*", "temperatur* gomm*", "surriscald*", "gomm* scald*", "pression* gomm*", "gomm* anterior* cald*"]
     },
     "fasi": {
-      "ingresso": ["ingress*", "entr*" , "inser*" , "turn in", "inizio curva", "inizio della curva", "quando sterzo", "rilasc*", "fren*", "chiu*", "trail braking"],
+      "ingresso": ["ingress*", "entr*" , "inser*" , "turn in", "inizio curva", "inizio della curva", "quando sterzo", "rilasc* del*", "fren*", "chiu*", "trail braking"],
       "apex": ["apex", "centr* curva", "centr* della curva", "meta curva", "meta della curva", "in mezzo alla curva", "corda", "percorrenza", "a centro curva", "punto di corda"],
       "uscita": ["uscit*", "esco", "uscendo", "accelero", "accelerando", "accelerazione", "acceleratore", "riaccelero", "riapro", "riaprendo", "apr*", "gas", "trazione", "rilancio"]
     },
