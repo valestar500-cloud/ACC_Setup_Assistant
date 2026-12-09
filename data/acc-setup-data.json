@@ -1347,6 +1347,10 @@
                 {
                   "parametro": "ala_post",
                   "percentuale": "lieve"
+                },
+                {
+                  "parametro": "precarico_differenziale",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -1509,6 +1513,7 @@
               "livello": 3,
               "parametri": [
                 "arb_post",
+                "molle_ant",
                 "bump_stop_ant",
                 "bump_stop_post",
                 "toe_ant"
@@ -1547,6 +1552,15 @@
                 "testo": "Riduci ala posteriore",
                 "regime": "aero",
                 "priorita": 2,
+                "percentuale_regolazione": "lieve"
+              },
+              {
+                "id": "ing_sot_molle_ant_lenta",
+                "parametro": "molle_ant",
+                "direzione": "riduci",
+                "testo": "Ammorbidisci molla anteriore",
+                "regime": "meccanico",
+                "priorita": 3,
                 "percentuale_regolazione": "lieve"
               }
             ],
@@ -1699,6 +1713,15 @@
                 "regime": "aero",
                 "priorita": 2,
                 "percentuale_regolazione": "lieve"
+              },
+              {
+                "id": "ing_sot_molle_ant_generica",
+                "parametro": "molle_ant",
+                "direzione": "riduci",
+                "testo": "Ammorbidisci molla anteriore",
+                "regime": "meccanico",
+                "priorita": 3,
+                "percentuale_regolazione": "lieve"
               }
             ]
           }
@@ -1824,6 +1847,7 @@
               "livello": 3,
               "parametri": [
                 "arb_post",
+                "molle_ant",
                 "toe_ant"
               ]
             },
@@ -1854,6 +1878,15 @@
                 "testo": "Aumenta ala posteriore",
                 "regime": "aero",
                 "priorita": 2,
+                "percentuale_regolazione": "lieve"
+              },
+              {
+                "id": "ing_sov_molle_ant_lenta",
+                "parametro": "molle_ant",
+                "direzione": "aumenta",
+                "testo": "Irrigidisci molla anteriore",
+                "regime": "meccanico",
+                "priorita": 3,
                 "percentuale_regolazione": "lieve"
               }
             ],
@@ -1968,6 +2001,15 @@
                 "testo": "Aumenta ala posteriore",
                 "regime": "aero",
                 "priorita": 2,
+                "percentuale_regolazione": "lieve"
+              },
+              {
+                "id": "ing_sov_molle_ant_generica",
+                "parametro": "molle_ant",
+                "direzione": "aumenta",
+                "testo": "Irrigidisci molla anteriore",
+                "regime": "meccanico",
+                "priorita": 3,
                 "percentuale_regolazione": "lieve"
               }
             ]
@@ -2928,8 +2970,8 @@
               {
                 "id": "usc_sov_precarico_lenta",
                 "parametro": "precarico_differenziale",
-                "direzione": "riduci",
-                "testo": "Riduci il Precarico (solo in 1ª-2ª marcia)",
+                "direzione": "aumenta",
+                "testo": "Aumenta il Precarico",
                 "regime": "trasversale",
                 "priorita": 3,
                 "percentuale_regolazione": "lieve"
@@ -3062,6 +3104,15 @@
                 "regime": "aero",
                 "priorita": 2,
                 "percentuale_regolazione": "media"
+              },
+              {
+                "id": "usc_sov_precarico_lenta_med",
+                "parametro": "precarico_differenziale",
+                "direzione": "aumenta",
+                "testo": "Aumenta il Precarico",
+                "regime": "trasversale",
+                "priorita": 3,
+                "percentuale_regolazione": "lieve"
               }
             ],
             "": [
