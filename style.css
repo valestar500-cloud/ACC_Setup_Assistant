@@ -102,6 +102,19 @@
     box-shadow:0 8px 30px rgba(20,10,50,.14), inset 0 1px 0 color-mix(in srgb, white 24%, transparent);
     padding:20px;
   }
+  /* pista e auto: con la scheda (foto) il riquadro di vetro È la scheda, da bordo a bordo; senza scheda restano etichetta e tendina */
+  .blocco-pista:has(select.in-scheda), .blocco-auto:has(select.in-scheda){ padding:0; overflow:hidden; border:none; box-shadow:0 8px 30px rgba(20,10,50,.14); }   /* senza il filo chiaro attorno */
+  /* senza scheda (nessuna pista o auto scelta) niente riquadro: solo la pillola «Scegli la pista» / «Scegli l'auto», larga come il pannello */
+  .blocco-pista:not(:has(select.in-scheda)), .blocco-auto:not(:has(select.in-scheda)){
+    background:none; border:none; box-shadow:none; padding:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .blocco-pista:not(:has(select.in-scheda)) > .step-label, .blocco-auto:not(:has(select.in-scheda)) > .step-label{ display:none; }
+  .blocco-pista .cambia-label, .blocco-auto .cambia-label{ border-radius:999px; }
+  .blocco-pista:has(select.in-scheda) > .step-label, .blocco-auto:has(select.in-scheda) > .step-label{ display:none; }
+  .blocco-pista:has(select.in-scheda) .pista-card, .blocco-auto:has(select.in-scheda) .pista-card{ border-radius:0; box-shadow:none; padding-left:20px; padding-right:20px; }
+  /* GT2 / GT3 / GT4: tre bottoni staccati sulla stessa riga, sopra il riquadro dell'auto, senza contenitore */
+  .choices.categoria-flot{ margin:0; gap:10px; }
+  .categoria-flot .choice-btn{ box-shadow:0 6px 20px rgba(20,10,50,.22); border-radius:999px; }
+  .categoria-flot .choice-glow{ border-radius:999px; }   /* anche il bottone scelto è a pillola */
   .blocco-problema{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
   /* il blocco del passo 2 è il riquadro luminoso della chat (bordo che gira + alone), largo come gli altri blocchi; con i bottoni aperti si allunga */
   .blocco.testo-box{ margin-top:0; padding:20px 20px 0; border-radius:var(--radius-scheda);
@@ -468,7 +481,7 @@
   .gomma-azioni{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.5; }
   .gomma-azioni li{ margin-bottom:3px; }
   button.cta{
-    width:100%; margin-top:22px; padding:13px 16px; border:none; border-radius:var(--radius-sm);
+    width:auto; align-self:center; margin-top:6px; padding:12px 34px; border:none; border-radius:999px;
     background:var(--luce); color:var(--luce-text); font-family:var(--font-body); font-weight:600;
     font-size:15px; cursor:pointer;
     box-shadow:0 6px 24px color-mix(in srgb, var(--luce) 40%, transparent);

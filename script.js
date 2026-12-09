@@ -2799,7 +2799,7 @@ function ctaRectInResults(origine){
   const panel = document.getElementById('results');
   const r = panel.getBoundingClientRect();
   const out = { left:b.left - r.left - panel.clientLeft, top:b.top - r.top - panel.clientTop, width:b.width, height:b.height };
-  if(origine === 'chat') out.raggio = getComputedStyle(el0.querySelector('.testo-box') || el0).borderTopLeftRadius;
+  out.raggio = getComputedStyle(el0.querySelector('.testo-box') || el0).borderTopLeftRadius;   // la luce parte con la forma di chi la manda (bottone a pillola, blocco della chat)
   return out;
 }
 function setGlowRect(g, rect){
