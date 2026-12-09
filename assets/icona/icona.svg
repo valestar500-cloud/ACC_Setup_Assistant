@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Icona GripLab: una beuta (matraccio di Erlenmeyer, da laboratorio) con la sfumatura della chat su fondo scuro, liquido e bollicine dentro.
+       Quadrata e a tutto campo: iOS e Android la ritagliano da soli. -->
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232838"/>
+      <stop offset="1" stop-color="#0b0d13"/>
+    </linearGradient>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="130" y1="100" x2="382" y2="400">
+      <stop offset="0" stop-color="#3dd6f5"/>
+      <stop offset=".38" stop-color="#7b82f5"/>
+      <stop offset=".7" stop-color="#a063f3"/>
+      <stop offset="1" stop-color="#cc66de"/>
+    </linearGradient>
+    <filter id="alone" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20"/></filter>
+    <clipPath id="interno"><path d="M226 108 V210 L132 372 Q120 394 146 394 H366 Q392 394 380 372 L286 210 V108 Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#fondo)"/>
+  <!-- alone -->
+  <path d="M206 108 H306 M226 108 V210 L132 372 Q120 394 146 394 H366 Q392 394 380 372 L286 210 V108" fill="none" stroke="url(#g)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#alone)"/>
+  <!-- liquido e bollicine, ritagliati dentro la beuta -->
+  <g clip-path="url(#interno)">
+    <path d="M100 312 Q140 292 178 312 T256 312 T334 312 T412 312 V420 H100 Z" fill="url(#g)" opacity=".4"/>
+    <circle cx="214" cy="352" r="11" fill="#fff" opacity=".5"/>
+    <circle cx="262" cy="338" r="7" fill="#fff" opacity=".4"/>
+    <circle cx="300" cy="360" r="9" fill="#fff" opacity=".35"/>
+  </g>
+  <!-- contorno -->
+  <path d="M206 108 H306 M226 108 V210 L132 372 Q120 394 146 394 H366 Q392 394 380 372 L286 210 V108" fill="none" stroke="url(#g)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
