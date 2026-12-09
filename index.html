@@ -30,7 +30,7 @@
     <!-- TEMPORANEO: appunti di lavoro (togliere con #note-overlay, .note-* in style.css e initNote in script.js) -->
     <button type="button" class="calc-btn note-btn" id="note-btn" aria-label="Apri gli appunti di lavoro (temporaneo)" aria-expanded="false" aria-controls="note-overlay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
 
-    <div class="step setup-file-step">
+    <div class="step blocco setup-file-step">
       <div class="step-label"><span class="txt">Hai già il tuo setup? (facoltativo)</span></div>
       <div class="setup-carica">
         <button type="button" class="setup-azzera" id="setup-file-btn">Carica il setup dal tuo PC</button>
@@ -39,7 +39,7 @@
       </div>
     </div>
 
-    <div class="step">
+    <div class="step blocco">
       <div class="step-label"><span class="step-num">1</span><span class="txt">Condizioni della pista</span></div>
       <div class="choices" id="condizioni-choices"></div>
       <div class="collapse" id="condizioni-wrap">
@@ -47,6 +47,7 @@
       </div>
     </div>
 
+    <div class="blocco blocco-problema" id="blocco-problema">
     <div class="step testo-step">
       <div class="testo-box testo-apri" id="testo-apri" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-overlay" aria-label="Descrivilo con parole tue: apri la finestra per scrivere">
         <div class="testo-titolo"><svg class="testo-stella" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="testo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b82f5"/><stop offset=".5" stop-color="#a063f3"/><stop offset="1" stop-color="#cc66de"/></linearGradient></defs><path fill="url(#testo-grad)" d="M12 2C12.8 8 16 11.2 22 12 16 12.8 12.8 16 12 22 11.2 16 8 12.8 2 12 8 11.2 11.2 8 12 2Z"/></svg><span>Descrivilo con parole tue</span></div>
@@ -85,8 +86,9 @@
       <div class="choices" id="gomme-modalita-choices" style="margin-bottom:12px;"></div>
       <div class="wheel-grid" id="wheel-grid"></div>
     </div>
+    </div>
 
-    <div class="step">
+    <div class="step blocco">
       <div class="step-label"><span class="step-num">3</span><span class="txt">Pista</span></div>
       <select class="field sel-pill" id="pista-select" aria-label="Cambia pista"></select>
       <span class="cambia-label" aria-hidden="true"><span class="cambia-testo">Cambia</span><svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></span>
@@ -94,7 +96,7 @@
       <div class="pista-hint" id="pista-hint"></div>
     </div>
 
-    <div class="step">
+    <div class="step blocco">
       <div class="step-label"><span class="step-num">4</span><span class="txt">Auto</span></div>
       <div class="choices" id="categoria-choices"></div>
       <select class="field sel-pill" id="auto-select" aria-label="Cambia auto"></select>
@@ -102,7 +104,7 @@
       <div class="info-box" id="car-info"></div>
     </div>
 
-    <div class="step">
+    <div class="step blocco">
       <div class="step-label"><span class="step-num">5</span><span class="txt">Come preferisci guidare?</span></div>
       <div class="choices" id="preferenza-choices"></div>
     </div>
