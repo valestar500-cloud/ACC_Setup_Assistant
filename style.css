@@ -103,6 +103,10 @@
   .choices{ display:grid; grid-template-columns:repeat(var(--col, 2), minmax(0, 1fr)); }
   .choices .choice-btn{ text-align:center; }
   #fase-choices, #categoria-choices, #preferenza-choices, #velocita-choices{ --col:3; }
+  /* prima la fase: cinque bottoni, tre sopra e due sotto più larghi (griglia a 6 colonne) */
+  #fase-choices.fase-gruppi{ grid-template-columns:repeat(6, minmax(0, 1fr)); }
+  #fase-choices.fase-gruppi .choice-btn{ grid-column:span 2; }
+  #fase-choices.fase-gruppi .choice-btn:nth-last-child(-n+2){ grid-column:span 3; }
   /* bottoni della velocità di curva: nome sopra, fascia sotto, entrambi centrati */
   .choice-btn .choice-main, .choice-btn .choice-sub{ display:block; text-align:center; white-space:nowrap; }
   .choice-btn .choice-sub{ font-size:11.5px; opacity:.75; margin-top:2px; }

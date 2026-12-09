@@ -13,6 +13,24 @@ const FASI = [
   { id:'apex', label:'Apex' },
   { id:'uscita', label:'Uscita' }
 ];
+// Ordine dei passi (prova di Vale, da tenere o togliere): true = prima la fase della guida (Frenata, Ingresso, Apex, Uscita, Altro) e poi il
+// problema; false = com'era, prima il problema e poi la fase. I dati non cambiano: state.problema e state.fase sono gli stessi in entrambi i casi.
+const ORDINE_FASE_PRIMA = true;
+const GRUPPI_FASE = [
+  { id:'frenata', label:'Frenata' },
+  { id:'ingresso', label:'Ingresso' },
+  { id:'apex', label:'Apex' },
+  { id:'uscita', label:'Uscita' },
+  { id:'altro', label:'Altro' }
+];
+// problemi che si offrono per ogni gruppo; Frenata ha un solo problema e si imposta da sola
+const PROBLEMI_PER_GRUPPO = {
+  frenata: ['instabilita_frenata'],
+  ingresso: ['sottosterzo_curva', 'sovrasterzo_curva'],
+  apex: ['sottosterzo_curva', 'sovrasterzo_curva'],
+  uscita: ['sottosterzo_curva', 'sovrasterzo_curva'],
+  altro: ['instabile_sui_cordoli', 'fatica_cambio_direzione', 'temperatura_gomme']
+};
 const PREFERENZE = [
   { id:'sicuro', label:'Sicuro' },
   { id:'neutro', label:'Neutro' },
@@ -33,7 +51,7 @@ const CATEGORIE = [
 ];
 const LIVELLI = ['lieve','media','decisa'];
 
-let state = { problema:null, fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'neutro', categoria:'GT3',
+let state = { problema:null, gruppo:'', fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'neutro', categoria:'GT3',
   setups:{},
   carburante:{ durata:{ h:'', m:'' }, giri:{ n:'' }, giro:{ m:'', s:'', d:'' }, consumo:'' },
   gomme:{ ant_sx:'', ant_dx:'', post_sx:'', post_dx:'' },
@@ -133,7 +151,41 @@ function repositionGlows(){
 window.addEventListener('resize', repositionGlows);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(repositionGlows);
 
+// Gruppo (fase della guida) attivo: se c'è già un problema si ricava da quello (curva: dalla fase; frenata; altro), altrimenti è quello toccato per primo
+function gruppoAttivo(){
+  const def = PROBLEMI.find(p=>p.id===state.problema);
+  if(def){
+    if(def.needsFase) return state.fase || '';
+    return def.id === 'instabilita_frenata' ? 'frenata' : 'altro';
+  }
+  return state.gruppo || '';
+}
+function scegliGruppo(id){
+  if(gruppoAttivo() === id) return;
+  const def = PROBLEMI.find(p=>p.id===state.problema);
+  if(['ingresso','apex','uscita'].includes(id) && def && def.needsFase){
+    state.fase = id;   // stesso problema (sotto o sovrasterzo), un'altra fase: resta tutto il resto
+  } else {
+    state.gruppo = id; state.problema = null; state.fase = null; state.sottocaso = null; state.velocita_curva = ''; state.curva = '';
+    if(PROBLEMI_PER_GRUPPO[id].length === 1) state.problema = PROBLEMI_PER_GRUPPO[id][0];   // Frenata: un solo problema
+    if(esitoTesto) esitoTesto = { tipo:'ok' };
+  }
+  saveState(); render();
+}
 function renderProblemaChoices(){
+  if(ORDINE_FASE_PRIMA){
+    const g = gruppoAttivo();
+    const items = PROBLEMI.filter(p => (PROBLEMI_PER_GRUPPO[g] || []).includes(p.id));
+    renderChoices(document.getElementById('problema-choices'), items, state.problema, id=>{
+      const def = PROBLEMI.find(p=>p.id===id);
+      state.fase = def.needsFase ? g : (def.fase || null);
+      state.problema = id; state.gruppo = '';
+      state.sottocaso = null; state.velocita_curva = ''; state.curva = '';
+      if(esitoTesto) esitoTesto = { tipo:'ok' };
+      saveState(); render();
+    });
+    return;
+  }
   renderChoices(document.getElementById('problema-choices'), PROBLEMI, state.problema, id=>{
     state.problema = id;
     const def = PROBLEMI.find(p=>p.id===id);
@@ -157,6 +209,11 @@ function renderSottocasoChoices(){
   });
 }
 function renderFaseChoices(){
+  if(ORDINE_FASE_PRIMA){
+    document.getElementById('fase-choices').classList.add('fase-gruppi');
+    renderChoices(document.getElementById('fase-choices'), GRUPPI_FASE, gruppoAttivo(), scegliGruppo);
+    return;
+  }
   renderChoices(document.getElementById('fase-choices'), FASI, state.fase, id=>{
     state.fase = id; saveState(); render();
   });
@@ -2622,6 +2679,12 @@ let bottoniAperti = false;
 function bottoniVisibili(){
   if(!modalitaTesto) return bottoniAperti ? { problema:true, fase:true, velocita:true, sottocaso:true } : { problema:false, fase:false, velocita:false, sottocaso:false };
   if(!esitoTesto) return { problema:false, fase:false, velocita:false, sottocaso:false };
+  if(ORDINE_FASE_PRIMA){
+    // prima la fase: se il testo non ha detto il problema tornano i due livelli; se il problema è una curva e manca la fase, solo la fase
+    const def = PROBLEMI.find(p=>p.id===state.problema);
+    const nonCapito = esitoTesto.tipo === 'nonCapito';
+    return { problema:nonCapito, fase: nonCapito || !!(def && def.needsFase && !state.fase), velocita:false, sottocaso: !state.sottocaso };
+  }
   return { problema: esitoTesto.tipo === 'nonCapito' || (esitoTesto.tipo !== 'candidati' && !state.problema),
            fase: !state.fase, velocita:false, sottocaso: !state.sottocaso };
 }
@@ -2629,8 +2692,14 @@ function updateFaseVisibility(){
   const def = PROBLEMI.find(p=>p.id===state.problema);
   const needsFase = !!(def && def.needsFase);
   const vis = bottoniVisibili();
-  setStepVisible(document.getElementById('problema-step'), vis.problema);
-  setStepVisible(document.getElementById('fase-step'), needsFase && vis.fase);
+  if(ORDINE_FASE_PRIMA){
+    const g = gruppoAttivo();
+    setStepVisible(document.getElementById('fase-step'), vis.fase);
+    setStepVisible(document.getElementById('problema-step'), vis.problema && !!g && g !== 'frenata');
+  } else {
+    setStepVisible(document.getElementById('problema-step'), vis.problema);
+    setStepVisible(document.getElementById('fase-step'), needsFase && vis.fase);
+  }
   setStepVisible(document.getElementById('velocita-step'), needsFase && !!state.fase && vis.velocita);
   if(!needsFase) state.velocita_curva = '';
   setStepVisible(document.getElementById('gomme-step'), !!(def && def.temperatura));
@@ -3083,7 +3152,7 @@ function interpretaTesto(testo, forzato){
 }
 function applicaInterpretazione(r){
   const def = PROBLEMI.find(p => p.id === r.problema);
-  state.problema = r.problema;
+  state.problema = r.problema; state.gruppo = '';
   state.fase = def.needsFase ? r.fase : (def.fase || null);
   state.sottocaso = def.sottocasi ? r.sottocaso : null;
   state.velocita_curva = (def.needsFase && (r.fase || r.curva)) ? r.velocita : '';
@@ -3386,7 +3455,19 @@ function initTestoProblema(){
   });
 }
 
+// Prima la fase: il passo della fase sale sopra quello del problema, prende il numero 2 e le due domande cambiano
+function applicaOrdineFasePrima(){
+  const fase = document.getElementById('fase-step'), problema = document.getElementById('problema-step');
+  if(!fase || !problema) return;
+  problema.parentNode.insertBefore(fase, problema);
+  const num = problema.querySelector('.step-num'), etichetta = fase.querySelector('.step-label');
+  if(num && etichetta && !etichetta.querySelector('.step-num')) etichetta.insertBefore(num, etichetta.firstChild);
+  fase.querySelector('.txt').textContent = 'In che fase della guida?';
+  problema.querySelector('.txt').textContent = 'Qual è il problema?';
+}
+
 function init(){
+  if(ORDINE_FASE_PRIMA) applicaOrdineFasePrima();
   TIER_INFO = {
     1: { title:'Bilanciamento meccanico', desc:DATA.meta.priorita["1"] },
     2: { title:'Bilanciamento aerodinamico', desc:DATA.meta.priorita["2"] },
