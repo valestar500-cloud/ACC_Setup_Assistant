@@ -2035,6 +2035,37 @@ function movimentiAzione(a){
   return { fisso, reale, assi, movs };
 }
 
+// Ala posteriore consigliata per la pista (riquadro in cima ai consigli): il livello della pista (barrette 1-5, 0-5 per le GT4,
+// con il minimo dell'auto se ne ha uno) diventa un valore del range dell'ala di quell'auto, arrotondato per eccesso:
+// livello 4 su 5 con ala 0-10 = 8. Solo per le auto con il range compilato; per le altre resta il livello.
+function htmlAlaConsigliata(){
+  const pista = state.pista ? DATA.piste.find(p => p.nome === state.pista) : null;
+  const livello = livelloAeroMostrato(pista);
+  if(livello == null) return '';
+  const boost = state.categoria === 'GT4' ? null : getBoostAero(pista);
+  const livEff = boost ? boost.fino : Math.max(0, Math.min(5, Math.round(livello)));
+  const autoV = getValoriAuto();
+  const q = autoV && autoV.parametri.ala_post;
+  const info = getAutoInfo(state.auto);
+  let valore = '', nota = '';
+  if(q && q.compilato && !q.non_disponibile && q.indice_max != null){
+    const span = q.indice_max - q.indice_min;
+    let idx = q.indice_min + Math.ceil(livEff / 5 * span - 1e-9);
+    if(q.limite_pratico_min != null) idx = Math.max(idx, q.limite_pratico_min);
+    idx = Math.min(q.indice_max, idx);
+    valore = '<div class="ala-valore"><b>' + escapeHtml(testoValore(q, idx)) + '</b><span>/ ' + escapeHtml(testoValore(q, q.indice_max)) + '</span></div>';
+  } else if(info && info.nome){
+    nota = 'Livello ' + livEff + ' su 5: il range dell\'ala di questa auto non è ancora disponibile, quindi niente valore in click.';
+  } else {
+    nota = 'Livello ' + livEff + ' su 5: scegli l\'auto per vederlo sul range della sua ala.';
+  }
+  if(boost && boost.nota) nota = (nota ? nota + ' ' : '') + boost.nota;
+  return '<div class="ala-consigliata">'
+    + '<div class="ala-testa"><span class="ala-titolo">Ala posteriore consigliata · ' + escapeHtml(pista.nome) + '</span>' + htmlBarreAero(livello, boost) + '</div>'
+    + valore
+    + (nota ? '<p class="ala-nota">' + escapeHtml(nota) + '</p>' : '') + '</div>';
+}
+
 function renderResults(){
   const empty = document.getElementById('results-empty');
   const content = document.getElementById('results-content');
@@ -2210,6 +2241,7 @@ function renderResults(){
   if(chips.length){
     html += '<div class="context-chips">' + chips.join('') + '</div>';
   }
+  html += htmlAlaConsigliata();
 
   const defCorrente = PROBLEMI.find(p=>p.id===state.problema);
   if(defCorrente && defCorrente.curveLente){
@@ -2715,14 +2747,15 @@ function updateFaseVisibility(){
   if(!needsFase) state.velocita_curva = '';
   setStepVisible(document.getElementById('gomme-step'), !!(def && def.temperatura));
   setStepVisible(document.getElementById('sottocaso-step'), !!(def && def.sottocasi) && vis.sottocaso);
-  const torna = document.getElementById('testo-bottoni');
-  if(torna) torna.hidden = !modalitaTesto;
   const apri = document.getElementById('bottoni-apri');
   if(apri){
-    apri.hidden = modalitaTesto;
-    apri.textContent = bottoniAperti ? 'Nascondi i bottoni' : 'Oppure scegli con i bottoni';
-    apri.classList.toggle('aperto', bottoniAperti);
+    const aperti = bottoniAperti && !modalitaTesto;
+    apri.textContent = aperti ? 'Nascondi i bottoni' : 'Oppure scegli con i bottoni';
+    apri.classList.toggle('aperto', aperti);
   }
+  // il riquadro dei bottoni (blocco a sé sotto la chat) si apre in altezza quando dentro c'è almeno un livello visibile
+  const wrap = document.getElementById('bottoni-wrap');
+  if(wrap) wrap.classList.toggle('aperto', !!wrap.querySelector('.substep.visible'));
 }
 
 // Le schede delle gomme (e l'icona dell'auto) entrano a cascata quando compare la sezione e quando si passa
@@ -3220,12 +3253,6 @@ function riempiEsito(box, nelModale){
   else resto = 'Premi «Mostra i consigli».' + (def.needsFase && !state.velocita_curva ? ' Per consigli più precisi scrivi anche se la curva è lenta, media o veloce.' : '');
   box.appendChild(el('span', 'testo-nota', resto));
   aggiungiProposteCurve(box, def, nelModale);
-  if(!nelModale){
-    const torna = el('button', 'testo-bottoni testo-bottoni-pagina', 'Usa i bottoni');
-    torna.type = 'button';
-    torna.addEventListener('click', esciDaModalitaTesto);
-    box.appendChild(torna);
-  }
 }
 // «In quale curva?»: i nomi delle curve della pista scelta (filtrati per tipo se il testo lo diceva); la scelta porta la tecnica di guida tra i consigli
 function scegliCurva(c){
@@ -3287,8 +3314,6 @@ function aggiungiProposteCurve(box, def, nelModale){
 function aggiornaEsitoTesto(){
   riempiEsito(document.getElementById('testo-esito'), true);
   riempiEsito(document.getElementById('testo-riepilogo'), false);
-  const torna = document.getElementById('testo-bottoni');
-  if(torna) torna.hidden = !modalitaTesto;
 }
 function esciDaModalitaTesto(){
   modalitaTesto = false; esitoTesto = null; bottoniAperti = true;
@@ -3296,7 +3321,7 @@ function esciDaModalitaTesto(){
   if(chat && chat.aperta()) chat.chiudi();
   updateFaseVisibility(); aggiornaEsitoTesto();
 }
-// capito qualcosa: la finestra resta un attimo aperta per leggere «Ho capito…» e poi rientra nella barra
+// capito qualcosa: la finestra rientra subito nella barra (con la sua animazione); «Ho capito…» resta sotto la barra
 function chiudiChatDopoPoco(){
   clearTimeout(chatTimer);
   chatTimer = setTimeout(()=>{
@@ -3305,7 +3330,7 @@ function chiudiChatDopoPoco(){
     // a finestra rientrata nella barra i consigli partono da soli, come se si premesse «Mostra i consigli»
     const ridotto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     chatTimer = setTimeout(mostraConsigliDaChat, ridotto ? 0 : 620 * 0.85 * SLOW + 80);
-  }, 1100);
+  }, 0);
 }
 // Se il testo ha dato tutto quello che serve (problema, e fase o domanda dei sottocasi se il problema le chiede) mostra i consigli
 // e porta la pagina in vista; altrimenti restano i bottoni per ciò che manca. Le gomme chiedono i valori O/M/I: lì non parte da solo.
@@ -3439,8 +3464,11 @@ function initTestoProblema(){
     modal:document.getElementById('chat-modal'), fondo:document.getElementById('chat-fondo'),
     chiudi:[document.getElementById('chat-chiudi')], focus:() => input, nonUniforme:true, sulPosto:true
   });
-  document.getElementById('testo-bottoni').addEventListener('click', esciDaModalitaTesto);
-  document.getElementById('bottoni-apri').addEventListener('click', () => { bottoniAperti = !bottoniAperti; updateFaseVisibility(); });
+  // «Oppure scegli con i bottoni»: scritta piccola sotto il riquadro della chat; dopo una descrizione esce dalla modalità testo
+  document.getElementById('bottoni-apri').addEventListener('click', () => {
+    if(modalitaTesto){ esciDaModalitaTesto(); return; }
+    bottoniAperti = !bottoniAperti; updateFaseVisibility();
+  });
   document.getElementById('testo-apri').addEventListener('click', ()=> clearTimeout(chatTimer));
   // la scheda è un div con role=button: Invio e Spazio la aprono come un bottone
   document.getElementById('testo-apri').addEventListener('keydown', e=>{ if((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget){ e.preventDefault(); e.currentTarget.click(); } });
@@ -3465,6 +3493,76 @@ function initTestoProblema(){
     render();
     if(r.problema && !curvaDaChiedere()) chiudiChatDopoPoco(); else clearTimeout(chatTimer);
   });
+}
+
+// Liquid glass dei bottoni grigi: distorsione dei bordi come una lente (prova). Per ogni misura di bottone (larghezza, altezza, raggio)
+// si disegna una mappa di spostamento (canvas) che vale zero al centro e cresce verso il bordo, e un filtro SVG feDisplacementMap
+// che la applica a ciò che sta dietro (backdrop-filter: url()). Funziona solo su Chromium (Chrome, Edge, Android): Safari ignora
+// i filtri SVG nel backdrop-filter, quindi lì non si attiva (navigator.userAgentData esiste solo su Chromium) e restano trasparenza e riflessi.
+const VETRO_BORDO = 6;      // px dal bordo in cui l'immagine sotto si deforma (fascia sottile: il centro resta piatto)
+const VETRO_FORZA = 12;     // spostamento massimo ≈ metà di questo valore, in px
+const vetroFiltri = new Map();
+function filtroVetro(w, h, r){
+  const id = 'lg-' + w + '-' + h + '-' + r;
+  if(vetroFiltri.has(id)) return id;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+  const bordo = Math.min(VETRO_BORDO, h / 2, w / 2);
+  const rr = Math.min(r, w / 2, h / 2);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const px = x + .5 - w / 2, py = y + .5 - h / 2, ax = Math.abs(px), ay = Math.abs(py);
+    const qx = ax - (w / 2 - rr), qy = ay - (h / 2 - rr);
+    let d, nx = 0, ny = 0;
+    if(qx > 0 && qy > 0){ const l = Math.hypot(qx, qy) || 1; d = rr - l; nx = qx / l * Math.sign(px); ny = qy / l * Math.sign(py); }
+    else if(w / 2 - ax < h / 2 - ay){ d = w / 2 - ax; nx = Math.sign(px); }
+    else { d = h / 2 - ay; ny = Math.sign(py); }
+    const t = d < bordo ? Math.pow(1 - Math.max(0, d) / bordo, 3) : 0;   // curva ripida: si piega solo vicinissimo al bordo
+    const i = (y * w + x) * 4;
+    // vicino al bordo si prende il colore da più all'interno: l'immagine sembra piegarsi come in una goccia
+    img.data[i] = Math.round(128 - nx * t * 127);
+    img.data[i + 1] = Math.round(128 - ny * t * 127);
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  let defs = document.getElementById('vetro-defs');
+  if(!defs){
+    defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    defs.id = 'vetro-defs'; defs.setAttribute('aria-hidden', 'true');
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+    document.body.appendChild(defs);
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  const f = document.createElementNS(ns, 'filter');
+  f.id = id;
+  [['x', 0], ['y', 0], ['width', w], ['height', h], ['filterUnits', 'userSpaceOnUse'], ['color-interpolation-filters', 'sRGB']].forEach(([k, v]) => f.setAttribute(k, v));
+  const fi = document.createElementNS(ns, 'feImage');
+  [['href', c.toDataURL()], ['x', 0], ['y', 0], ['width', w], ['height', h], ['preserveAspectRatio', 'none'], ['result', 'mappa']].forEach(([k, v]) => fi.setAttribute(k, v));
+  const fd = document.createElementNS(ns, 'feDisplacementMap');
+  [['in', 'SourceGraphic'], ['in2', 'mappa'], ['scale', VETRO_FORZA], ['xChannelSelector', 'R'], ['yChannelSelector', 'G']].forEach(([k, v]) => fd.setAttribute(k, v));
+  f.appendChild(fi); f.appendChild(fd); defs.appendChild(f);
+  vetroFiltri.set(id, true);
+  return id;
+}
+function vetroLiquido(){
+  if(!navigator.userAgentData || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  document.querySelectorAll('.choice-btn, #show-btn').forEach(b => {
+    const w = b.offsetWidth, h = b.offsetHeight;
+    if(!w || !h) return;
+    const r = Math.round(parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0);
+    const id = filtroVetro(w, h, r);
+    if(b.dataset.vetro !== id){ b.dataset.vetro = id; b.style.setProperty('--lg', 'url(#' + id + ')'); }
+  });
+}
+function initVetroLiquido(){
+  if(!navigator.userAgentData) return;
+  let pendente = false;
+  const programma = () => { if(pendente) return; pendente = true; requestAnimationFrame(() => { pendente = false; vetroLiquido(); }); };
+  const sel = document.getElementById('selectors');
+  if(sel) new MutationObserver(programma).observe(sel, { childList:true, subtree:true });
+  window.addEventListener('resize', programma);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(programma);
+  programma();
 }
 
 // Prima la fase: il passo della fase sale sopra quello del problema, prende il numero 2 e le due domande cambiano
@@ -3509,6 +3607,7 @@ function init(){
   initCarburante();
   initCalcolatrice();
   initNote();
+  initVetroLiquido();
   render();
   const tyres = document.querySelector('details.tyres');
   if(tyres){

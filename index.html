@@ -61,12 +61,17 @@
       </div>
       <div class="testo-esito testo-riepilogo" id="testo-riepilogo" aria-live="polite" hidden></div>
     </div>
+    <div class="info-box" id="carattere-naturale"></div>
+    </div>
 
+    <button type="button" class="testo-bottoni testo-bottoni-pagina" id="bottoni-apri">Oppure scegli con i bottoni</button>
+
+    <!-- riquadro dei bottoni: si apre in altezza sotto la chat (bottoni-wrap.aperto) quando dentro c'è almeno un livello visibile -->
+    <div class="bottoni-wrap" id="bottoni-wrap"><div class="bottoni-clip"><div class="blocco blocco-bottoni" id="blocco-bottoni">
     <div class="step substep" id="problema-step">
       <div class="step-label"><span class="txt">Cosa vuoi risolvere?</span></div>
       <div class="choices" id="problema-choices"></div>
     </div>
-    <div class="info-box" id="carattere-naturale"></div>
 
     <div class="step substep" id="fase-step">
       <div class="step-label"><span class="txt">In che fase della curva?</span></div>
@@ -88,8 +93,7 @@
       <div class="choices" id="gomme-modalita-choices" style="margin-bottom:12px;"></div>
       <div class="wheel-grid" id="wheel-grid"></div>
     </div>
-    <button type="button" class="testo-bottoni testo-bottoni-pagina" id="bottoni-apri">Oppure scegli con i bottoni</button>
-    </div>
+    </div></div></div>
 
     <div class="step blocco blocco-pista">
       <div class="step-label"><span class="txt">Pista</span></div>
@@ -174,7 +178,6 @@
   <div class="fuel-modal testo-box chat-modal" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chat-titolo">
     <div class="fuel-testa">
       <h2 id="chat-titolo" class="testo-titolo"><svg class="testo-stella" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="testo-grad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b82f5"/><stop offset=".5" stop-color="#a063f3"/><stop offset="1" stop-color="#cc66de"/></linearGradient></defs><path fill="url(#testo-grad2)" d="M12 2C12.8 8 16 11.2 22 12 16 12.8 12.8 16 12 22 11.2 16 8 12.8 2 12 8 11.2 11.2 8 12 2Z"/></svg><span>Descrivi il problema</span></h2>
-      <button type="button" class="testo-bottoni" id="testo-bottoni" hidden>Usa i bottoni</button>
       <button type="button" class="fuel-chiudi" id="chat-chiudi" aria-label="Chiudi">
         <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
       </button>

@@ -6,7 +6,7 @@
     --bg:#EEF0F2; --text:#14171C; --surface:#FFFFFF; --surface-2:#F5F6F8; --border:#D7DBE0;
     --accent:#2B3340; --accent-text:#FFFFFF; --ok:#1E6F5C; --amber:#B5721A; --understeer:#2A6F97; --oversteer:#B14B32; --muted:#5B6570;
      /* #1E6F5C */
-    --radius:20px; --radius-sm:13px;
+    --radius:20px; --radius-sm:13px; --radius-btn:18px;   /* raggio dei bottoni delle scelte (e del loro bagliore); le pillole GT2/GT3/GT4 hanno il loro */
     --g1:30%; --g2:26%; --g3:18%; --g4:13%; --vetro:rgba(255,255,255,.5); --vetro-bordo:rgba(255,255,255,.65);   /* intensità dello sfondo sfumato viola (più forte nel tema scuro) */
     --radius-scheda:30px;   /* raggio delle schede principali (i due pannelli con i bottoni e la finestra del calcolatore); gli altri riquadri usano --radius e --radius-sm */
     --slow:1.25; /* moltiplicatore dei tempi di tutte le animazioni */
@@ -147,7 +147,7 @@
   .choice-btn .choice-main, .choice-btn .choice-sub{ display:block; text-align:center; white-space:nowrap; }
   .choice-btn .choice-sub{ font-size:11.5px; opacity:.75; margin-top:2px; }
   .choice-btn{
-    font-family:var(--font-body); font-size:13.5px; padding:9px 13px; border-radius:var(--radius-sm);
+    font-family:var(--font-body); font-size:13.5px; padding:9px 13px; border-radius:var(--radius-btn);
     border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
@@ -155,6 +155,24 @@
     position:relative; z-index:1;
     transition:transform calc(.12s * var(--slow)) ease, border-color calc(.15s * var(--slow)) ease,
                background calc(.15s * var(--slow)) ease, color calc(.3s * var(--slow)) ease;
+  }
+  /* liquid glass piatto sui bottoni grigi (prova): più trasparenti, si legge leggermente cosa c'è sotto, solo un filo chiaro uniforme
+     come bordo (niente riflessi né ombre interne: sembrava una bolla 3D). La distorsione (--lg, filtro SVG creato da vetroLiquido
+     in script.js) piega solo una fascia sottile sul bordo; c'è solo su Chrome/Edge/Android: Safari la ignora. */
+  .choice-btn:not(.active), button#show-btn.sent{
+    background:color-mix(in srgb, var(--surface-2) 28%, transparent);
+    border-color:color-mix(in srgb, white 13%, transparent);
+    -webkit-backdrop-filter:blur(1.5px) saturate(150%);
+    backdrop-filter:var(--lg,) blur(1.5px) saturate(150%);
+    box-shadow:none;
+  }
+  /* galleggia sopra la pagina: fondo più coprente e un po' più sfocato (il testo sotto non deve competere con la scritta), filo chiaro e ombra leggera */
+  button#show-btn.sent{
+    background:color-mix(in srgb, var(--surface-2) 55%, transparent);
+    border:1px solid color-mix(in srgb, white 15%, transparent);
+    -webkit-backdrop-filter:blur(6px) saturate(150%);
+    backdrop-filter:var(--lg,) blur(6px) saturate(150%);
+    box-shadow:0 2px 10px rgba(0,0,0,.14);
   }
   .choice-btn:hover{ border-color:var(--accent); }
   .choice-btn:active{ transform:scale(.95); }
@@ -165,7 +183,7 @@
   }
   .choice-glow{
     position:absolute; left:0; top:0; width:0; height:0; z-index:0; pointer-events:none; opacity:0;
-    border-radius:var(--radius-sm); background-color:var(--glow-c, var(--luce));
+    border-radius:var(--radius-btn); background-color:var(--glow-c, var(--luce));
     box-shadow:0 0 0 1px var(--glow-c, var(--luce)), 0 0 18px 3px color-mix(in srgb, var(--glow-c, var(--luce)) 55%, transparent),
                inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
     transition:left calc(.5s * var(--slow)) cubic-bezier(.34,1.3,.5,1),
@@ -488,14 +506,14 @@
     transition:transform calc(.12s * var(--slow)) ease, box-shadow calc(.4s * var(--slow)) ease,
                background-color calc(.5s * var(--slow)) ease, color calc(.4s * var(--slow)) ease;
   }
+  /* «Mostra i consigli» resta sempre in basso nello schermo mentre si scorre il pannello delle scelte */
+  button#show-btn{ position:sticky; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:20; }
   button.cta:hover{ box-shadow:0 8px 30px color-mix(in srgb, var(--luce) 55%, transparent); }
   button.cta:active{ transform:scale(.97); }
   /* dopo il click la luce lascia il bottone (vedi .results-glow) e il bottone resta in versione vetro */
-  button#show-btn.sent{
-    background-color:color-mix(in srgb, var(--surface-2) 65%, transparent); color:var(--text);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
-  }
-  button#show-btn.sent:hover{ box-shadow:inset 0 0 0 1px var(--luce); }
+  /* versione vetro: sfondo, bordo e riflessi sono quelli del liquid glass dei bottoni grigi (regola vicino a .choice-btn) */
+  button#show-btn.sent{ color:var(--text); }
+  button#show-btn.sent:hover{ outline:1px solid color-mix(in srgb, var(--luce) 60%, transparent); outline-offset:-1px; }
   button.cta:focus-visible, .choice-btn:focus-visible, select.field:focus-visible{
     outline:2px solid var(--luce); outline-offset:2px;
   }
@@ -585,6 +603,22 @@
   .tecnica-guida ul{ margin:0; padding-left:20px; }
   .tecnica-guida li{ font-size:13.5px; line-height:1.55; color:var(--text); margin-bottom:4px; }
   .redirect-btn{ margin-top:4px; }
+  /* ala posteriore consigliata per la pista (in cima ai consigli): stesse barrette della scheda pista, colori del tema */
+  .ala-consigliata{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:12px 16px; margin-bottom:20px; display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:14px;
+  }
+  .ala-testa{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .ala-titolo{ font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text); }
+  .ala-consigliata .pc-barre i{ background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .ala-consigliata .pc-barre i.on{ background:var(--text); box-shadow:0 0 6px color-mix(in srgb, var(--text) 35%, transparent); }
+  .ala-consigliata .pc-barre i.on.boost{ background:#00ffe5; box-shadow:0 0 8px #00ffe5; }
+  .ala-valore{ grid-row:span 2; font-family:var(--font-mono); white-space:nowrap; text-align:right; }
+  .ala-valore b{ font-size:26px; font-weight:700; color:var(--text); }
+  .ala-valore span{ font-size:13px; color:var(--muted); margin-left:4px; }
+  .ala-testa, .ala-nota{ grid-column:1; }
+  .ala-valore{ grid-column:2; grid-row:1 / span 2; }
+  .ala-nota{ margin:6px 0 0; font-size:12.5px; line-height:1.45; color:var(--muted); }
   .context-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
   .chip{
     font-family:var(--font-mono); font-size:12px; padding:5px 11px; border-radius:999px;
@@ -814,9 +848,18 @@
   .testo-apri:hover .testo-invia{ background-position:100% 0; box-shadow:0 0 20px rgba(160,99,243,.6); }
   .testo-riepilogo{ margin-top:10px; padding:0 4px; }
   .testo-bottoni-pagina{ display:inline-block; margin:6px 0 0; }
-  /* «Oppure scegli con i bottoni»: link piccolo in fondo al riquadro luminoso (sotto i bottoni, quando sono aperti) */
-  #bottoni-apri{ display:block; margin:0 0 18px; }
+  /* «Oppure scegli con i bottoni»: scritta piccola sotto il riquadro della chat; il clic apre sotto un riquadro con i soli bottoni */
+  #bottoni-apri{ display:block; align-self:flex-start; margin:-6px 0 -4px 14px; }
   #bottoni-apri[hidden]{ display:none; }
+  /* riquadro dei bottoni: si apre in altezza (grid 0fr→1fr); da chiuso il margine negativo annulla lo spazio tra i blocchi */
+  .bottoni-wrap{ display:grid; grid-template-rows:0fr; opacity:0; margin-top:-14px;
+    transition:grid-template-rows calc(.32s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease, margin-top calc(.32s * var(--slow)) ease; }
+  .bottoni-wrap.aperto{ grid-template-rows:1fr; opacity:1; margin-top:0;
+    transition:grid-template-rows calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.35s * var(--slow)) ease, margin-top calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+  .bottoni-clip{ min-height:0; overflow:hidden; border-radius:var(--radius-scheda); }
+  .blocco-bottoni{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
+  .bottoni-wrap:not(.aperto) .bottoni-clip{ visibility:hidden; transition:visibility 0s calc(.32s * var(--slow)); }
+  @media (prefers-reduced-motion: reduce){ .bottoni-wrap, .bottoni-wrap.aperto{ transition:none; } }
   /* finestra della chat: più larga del calcolatore, con la stessa cornice luminosa (l'alone esce dal bordo: niente overflow) */
   .chat-modal{ width:min(680px, 100%); overflow:visible; max-height:none; padding:20px; border-radius:var(--radius-scheda); margin-top:0;
     box-shadow:0 24px 60px rgba(0,0,0,.35); }
