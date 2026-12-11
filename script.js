@@ -1644,7 +1644,18 @@ function renderPannelloSetup(azioni){
   const box = document.getElementById('setup-panel');
   if(!box) return;
   const lista = parametriPannello(azioni);
-  if(!lista.length){ box.style.display = 'none'; return; }
+  if(!lista.length){
+    // auto vera senza valori compilati: lo si dice, altrimenti sembra che il pannello sia sparito per errore
+    const info = VALORI_AUTO ? getAutoInfo(state.auto) : null;
+    const conParametri = azioni.some(a => !a.senza_percentuale && a.parametro !== 'abs');
+    if(info && info.nome && !getValoriAuto() && conParametri){
+      box.dataset.sig = '';
+      box.innerHTML = '';
+      box.appendChild(el('p', 'setup-avviso', 'Per questa auto i valori del setup non sono ancora disponibili: i consigli restano in lieve/media/decisa.'));
+      box.style.display = '';
+    } else box.style.display = 'none';
+    return;
+  }
   box.style.display = '';
   const chiave = chiaveSetup();
   const sig = chiave + '#' + lista.join(',');
