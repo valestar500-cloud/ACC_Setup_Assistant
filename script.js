@@ -1218,7 +1218,7 @@ function computeAdjusted(azione, sintomo){
   }
 
   if(state.preferenza && state.preferenza!=='neutro' && sintomo && (sintomo==='sottosterzo' || sintomo==='sovrasterzo')){
-    const vuoleSovrasterzo = state.preferenza==='sovrasterzante';
+    const vuoleSovrasterzo = state.preferenza==='aggressivo';   // sicuro = stabile (piu sottosterzo), aggressivo = auto che ruota (piu sovrasterzo)
     if(sintomo==='sottosterzo'){
       if(vuoleSovrasterzo){ levelShift += 1; notes.push({text:'spinge verso la tua preferenza di guida', tipo:'preferenza'}); }
       else { levelShift -= 1; notes.push({text:'in linea con la tua preferenza di guida', tipo:'preferenza'}); }
