@@ -114,7 +114,15 @@
 
     <div class="step blocco">
       <div class="step-label"><span class="txt">Come preferisci guidare?</span></div>
-      <div class="choices" id="preferenza-choices"></div>
+      <div class="stile" id="stile-slider">
+        <div class="stile-pista" id="stile-pista" role="slider" tabindex="0" aria-label="Come preferisci guidare?" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Neutro">
+          <span class="stile-binario" aria-hidden="true"></span>
+          <span class="stile-alone" aria-hidden="true"></span>
+          <span class="stile-pallino" aria-hidden="true"></span>
+        </div>
+        <div class="stile-estremi"><span class="stile-lato stile-lato-sx">Sicuro</span><b class="stile-nome" aria-live="polite">Neutro</b><span class="stile-lato stile-lato-dx">Aggressivo</span></div>
+        <p class="stile-desc"></p>
+      </div>
     </div>
 
     <button class="cta" id="show-btn">Mostra i consigli</button>

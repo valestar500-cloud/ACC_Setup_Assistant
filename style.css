@@ -138,7 +138,7 @@
   /* layout simmetrico (prova): i bottoni di ogni scelta stanno in colonne di uguale larghezza, testo centrato, invece di una riga che va a capo da sinistra */
   .choices{ display:grid; grid-template-columns:repeat(var(--col, 2), minmax(0, 1fr)); }
   .choices .choice-btn{ text-align:center; }
-  #fase-choices, #categoria-choices, #preferenza-choices, #velocita-choices{ --col:3; }
+  #fase-choices, #categoria-choices, #velocita-choices{ --col:3; }
   /* prima la fase: cinque bottoni, tre sopra e due sotto più larghi (griglia a 6 colonne) */
   #fase-choices.fase-gruppi{ grid-template-columns:repeat(6, minmax(0, 1fr)); }
   #fase-choices.fase-gruppi .choice-btn{ grid-column:span 2; }
@@ -631,17 +631,18 @@
   .chip.sym-sottosterzo{ border-color:var(--understeer); color:var(--understeer); }
   .chip.sym-sovrasterzo{ border-color:var(--oversteer); color:var(--oversteer); }
   .chip.chip-consigliato{ border-color:var(--accent); color:var(--accent); font-family:var(--font-body); }
-  :root{ --prio1:#E5484D; --prio2:#F08A24; --prio3:#E2B400; }
+  :root{ --prio1:#E5484D; --prio2:#F08A24; --prio3:#E2B400; --prio4:#0A9BC9; }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; }
+    :root:not([data-theme="light"]){ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; --prio4:#3DD6F5; }
   }
-  :root[data-theme="dark"]{ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; }
+  :root[data-theme="dark"]{ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; --prio4:#3DD6F5; }
   .azione-testo.con-prio{ position:relative; padding-left:24px; }
   .prio{ position:absolute; left:0; top:2px; width:17px; height:17px; display:block; }
   .prio svg{ width:100%; height:100%; display:block; fill:currentColor; }
   .prio-1{ color:var(--prio1); }
   .prio-2{ color:var(--prio2); }
   .prio-3{ color:var(--prio3); }
+  .prio-4{ color:var(--prio4); }
   .tier{ margin-bottom:22px; }
   .tier-title{
     font-family:var(--font-display); font-size:20px; font-weight:700; margin:0 0 4px;
@@ -1006,3 +1007,37 @@
 .cc-vel i:nth-child(1){ height:4px; } .cc-vel i:nth-child(2){ height:7px; } .cc-vel i:nth-child(3){ height:10px; }
 .cc-vel i.on{ background:var(--text); }
 @media (prefers-reduced-motion: reduce){ .curva-chip{ transition:none; } }
+
+/* ---------- stile di guida: slider a 5 posizioni fisse con binario liscio (prova) ----------
+   Stile piatto: binario sottile, cursore a pillola (non tondo) del colore della posizione (azzurro, verde, bianco, arancione, rosso = simboli di priorità),
+   mescolato in modo continuo mentre si muove: --v (0-4), --ca/--cb/--t li scrive disegnaStile. Il movimento è una molla in JS (passoStile).
+   Il bagliore dietro la pillola è `.stile-alone` (fisso, nessuna animazione). Misure della pillola: STILE_W/STILE_H in script.js (devono coincidere con --pw/--ph). */
+.stile{
+  --v:2; --k:0; --ca:#fff; --cb:#fff; --t:0%; --pw:42px; --ph:26px;
+  --stile-c:color-mix(in srgb, var(--cb) var(--t), var(--ca));
+  display:flex; flex-direction:column; gap:12px; margin-bottom:8px;
+}
+.stile-pista{ position:relative; height:40px; margin:2px 0; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; outline:none; }
+.stile.premuto .stile-pista{ cursor:grabbing; }
+.stile-binario{ position:absolute; left:0; right:0; top:50%; height:8px; margin-top:-4px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+.stile-pallino, .stile-alone{ position:absolute; top:50%; left:calc(var(--pw) / 2 + (100% - var(--pw)) * var(--v) / 4); pointer-events:none; }
+/* bagliore dietro la pillola: luce del colore della posizione, appena più in basso (illumina il binario e dà profondità); l'intensità cresce con la distanza dal centro (--k) */
+.stile-alone{
+  z-index:1; width:calc(var(--pw) + 26px); height:calc(var(--ph) + 22px); margin:calc((var(--ph) + 22px) / -2 + 3px) 0 0 calc((var(--pw) + 26px) / -2);
+  border-radius:999px; background:var(--stile-c); filter:blur(8px); opacity:calc(.2 + .54 * var(--k));   /* 10% meno forte della prima versione (.22 + .6·k) */
+}
+.stile-pallino{
+  z-index:3; width:var(--pw); height:var(--ph); margin:calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2); border-radius:999px;
+  background:var(--stile-c); border:1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  box-shadow:0 1px 4px rgba(0,0,0,.28);
+  transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+}
+.stile.premuto .stile-pallino{ transform:scale(1.08); }
+.stile-pista:focus-visible .stile-pallino{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }   /* solo da tastiera (Tab), non con mouse o dito */
+.stile-estremi{ display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; gap:8px; font-size:12.5px; }
+.stile-lato{ color:var(--muted); transition:opacity calc(.25s * var(--slow)); }
+.stile-lato.nascosto{ opacity:0; }
+.stile-lato-sx{ text-align:left; color:var(--prio4); }
+.stile-lato-dx{ text-align:right; color:var(--prio1); }
+.stile-nome{ font-weight:600; font-size:14px; text-align:center; color:color-mix(in srgb, var(--stile-c) 72%, var(--text)); }
+.stile-desc{ margin:0; font-size:12.5px; color:var(--muted); text-align:center; min-height:2.6em; }

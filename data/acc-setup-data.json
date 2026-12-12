@@ -1813,8 +1813,8 @@
             {
               "id": "ing_sov_rebound_lento_post",
               "parametro": "rebound_lento_post",
-              "direzione": "riduci",
-              "testo": "Ammorbidisci Rebound Lento posteriore",
+              "direzione": "aumenta",
+              "testo": "Aumenta Rebound Lento posteriore",
               "regime": "meccanico",
               "priorita": 1,
               "percentuale_regolazione": "media",
@@ -2465,8 +2465,8 @@
             {
               "id": "apex_sov_rebound_lento_post",
               "parametro": "rebound_lento_post",
-              "direzione": "riduci",
-              "testo": "Ammorbidisci Rebound Lento posteriore",
+              "direzione": "aumenta",
+              "testo": "Aumenta Rebound Lento posteriore",
               "regime": "meccanico",
               "priorita": 1,
               "percentuale_regolazione": "media",

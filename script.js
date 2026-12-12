@@ -31,10 +31,15 @@ const PROBLEMI_PER_GRUPPO = {
   uscita: ['sottosterzo_curva', 'sovrasterzo_curva'],
   altro: ['instabile_sui_cordoli', 'fatica_cambio_direzione', 'temperatura_gomme']
 };
+// Stile di guida: slider a 5 posizioni. `verso` = di quanti livelli (lieve/media/decisa) si sposta la quantità dei consigli di sotto e sovrasterzo
+// (negativo = auto più stabile, positivo = auto che ruota); `colore` = colore della posizione (tacca, cursore, alone): azzurro e rosso/arancione
+// sono quelli dei simboli di priorità (--prio4, --prio1, --prio2). Gli id 'sicuro', 'neutro' e 'aggressivo' sono quelli salvati dalla vecchia versione a 3 bottoni.
 const PREFERENZE = [
-  { id:'sicuro', label:'Sicuro' },
-  { id:'neutro', label:'Neutro' },
-  { id:'aggressivo', label:'Aggressivo' }
+  { id:'sicuro',     label:'Sicuro',     verso:-2, colore:'var(--prio4)',  desc:'Auto molto stabile e prevedibile, anche a costo di un po\' di sottosterzo.' },
+  { id:'prudente',   label:'Prudente',   verso:-1, colore:'var(--ok)',     desc:'Auto stabile, con un leggero margine di sicurezza.' },
+  { id:'neutro',     label:'Neutro',     verso:0,  colore:'#ffffff',       desc:'Nessuna preferenza: i consigli restano quelli standard.' },
+  { id:'grintoso',   label:'Grintoso',   verso:1,  colore:'var(--prio2)',  desc:'Auto che ruota volentieri, con un po\' di margine.' },
+  { id:'aggressivo', label:'Aggressivo', verso:2,  colore:'var(--prio1)',  desc:'Auto molto reattiva che ruota subito, anche a costo di meno stabilità.' }
 ];
 const VELOCITA_CURVA = [
   // `sub` = seconda riga del bottone (la fascia di velocità), senza parentesi
@@ -414,10 +419,103 @@ function renderWheelGrid(){
   grid.appendChild(carIcon);
   renderWheelGlows();
 }
+// Slider dello stile di guida (5 posizioni fisse, ma il binario è liscio). Il pallino è un elemento nostro (non il cursore nativo) mosso da una molla:
+// segue il dito in modo morbido e al rilascio si assesta sulla posizione più vicina con un piccolo rimbalzo; il colore passa da una posizione all'altra
+// in modo continuo (`--v` = posizione 0-4 con decimali, `--ca`/`--cb`/`--t` = colori delle due posizioni vicine e quanto mescolarli).
+// Dietro la pillola c'è un bagliore di luce del colore della posizione, fisso: più forte più ci si allontana dal centro (`--k`, solo CSS).
+// Un'animazione del bagliore al rilascio (e prima il «fumo» di particelle) è stata provata e scartata da Vale: «brutta».
+const STILE_W = 42, STILE_H = 26, STILE_R = STILE_W / 2;   // pallino a pillola (come il cursore degli slider del setup, ma più piatto); il binario lascia mezza pillola ai lati
+const stile = { v:2, vel:0, target:2, drag:false, raf:0, ultimo:0, idx:2, iAB:-1 };
+const stileRidotto = ()=> window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function disegnaStile(){
+  const box = document.getElementById('stile-slider'); if(!box) return;
+  const v = Math.min(4, Math.max(0, stile.v)), i = Math.min(3, Math.floor(v));
+  if(i !== stile.iAB){
+    stile.iAB = i;
+    box.style.setProperty('--ca', PREFERENZE[i].colore);
+    box.style.setProperty('--cb', PREFERENZE[i+1].colore);
+  }
+  box.style.setProperty('--t', ((v - i) * 100).toFixed(1) + '%');
+  box.style.setProperty('--v', v.toFixed(4));
+  box.style.setProperty('--k', Math.min(1, Math.abs(v - 2) / 2).toFixed(3));
+}
+function passoStile(t){
+  const dt = Math.min(.032, ((t - stile.ultimo) / 1000) || .016); stile.ultimo = t;
+  // trascinando la molla è rigida (il pallino segue il dito con un po' di ritardo); al rilascio è più morbida e rimbalza appena
+  const k = stile.drag ? 420 : 200, c = stile.drag ? 40 : 19;
+  const a = -k * (stile.v - stile.target) - c * stile.vel;
+  stile.vel += a * dt; stile.v += stile.vel * dt;
+  if(Math.abs(stile.v - stile.target) < .002 && Math.abs(stile.vel) < .02){ stile.v = stile.target; stile.vel = 0; stile.raf = 0; disegnaStile(); return; }
+  disegnaStile();
+  stile.raf = requestAnimationFrame(passoStile);
+}
+function muoviStile(target, subito){
+  stile.target = target;
+  if(subito || stileRidotto()){ stile.v = target; stile.vel = 0; disegnaStile(); return; }
+  if(!stile.raf){ stile.ultimo = performance.now(); stile.raf = requestAnimationFrame(passoStile); }
+}
+// nome e frase sotto il binario: cambiano con una piccola dissolvenza
+function testoStile(i, animato){
+  const box = document.getElementById('stile-slider'); if(!box) return;
+  const p = PREFERENZE[i], nome = box.querySelector('.stile-nome'), desc = box.querySelector('.stile-desc');
+  box.querySelector('.stile-lato-sx').classList.toggle('nascosto', i === 0);   // agli estremi il nome è già al centro: la scritta del lato non si ripete
+  box.querySelector('.stile-lato-dx').classList.toggle('nascosto', i === 4);
+  const sl = document.getElementById('stile-pista');
+  sl.setAttribute('aria-valuenow', i); sl.setAttribute('aria-valuetext', p.label);
+  if(stile.idx === i && nome.textContent === p.label) return;
+  stile.idx = i;
+  nome.textContent = p.label; desc.textContent = p.desc;
+  if(animato && !stileRidotto() && nome.animate){
+    nome.animate([{ opacity:0, transform:'translateY(4px)' }, { opacity:1, transform:'none' }], { duration:260 * SLOW, easing:'ease-out' });
+    desc.animate([{ opacity:0 }, { opacity:1 }], { duration:320 * SLOW, easing:'ease-out' });
+  }
+}
+function sceltaStile(i){
+  if(PREFERENZE[i].id === state.preferenza) return;
+  state.preferenza = PREFERENZE[i].id; saveState();
+  render();
+}
 function renderPreferenzaChoices(){
-  renderChoices(document.getElementById('preferenza-choices'), PREFERENZE, state.preferenza, id=>{
-    state.preferenza = id; saveState(); render();
-  });
+  const box = document.getElementById('stile-slider'); if(!box) return;
+  let i = PREFERENZE.findIndex(p=>p.id===state.preferenza); if(i < 0) i = 2;
+  const pista = document.getElementById('stile-pista');
+  if(!box.dataset.pronto){
+    box.dataset.pronto = '1';
+    const valoreDa = (e)=>{
+      const r = pista.getBoundingClientRect(), R = STILE_R;
+      return Math.min(4, Math.max(0, (e.clientX - r.left - R) / Math.max(1, r.width - 2 * R) * 4));
+    };
+    pista.addEventListener('pointerdown', e=>{
+      if(e.button > 0) return;
+      stile.drag = true; box.classList.add('premuto');
+      try{ pista.setPointerCapture(e.pointerId); }catch(_){}
+      muoviStile(valoreDa(e)); testoStile(Math.round(stile.target), true);
+      e.preventDefault();   // niente focus programmatico: farebbe comparire il segno di focus anche con il mouse o il dito
+    });
+    pista.addEventListener('pointermove', e=>{
+      if(!stile.drag) return;
+      muoviStile(valoreDa(e)); testoStile(Math.round(stile.target), true);
+    });
+    const fine = ()=>{
+      if(!stile.drag) return;
+      stile.drag = false; box.classList.remove('premuto');
+      const k = Math.round(stile.target);
+      muoviStile(k); testoStile(k, true); sceltaStile(k);
+    };
+    pista.addEventListener('pointerup', fine);
+    pista.addEventListener('pointercancel', fine);
+    pista.addEventListener('keydown', e=>{
+      const k = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
+      let n = stile.idx;
+      if(k) n += k; else if(e.key === 'Home') n = 0; else if(e.key === 'End') n = 4; else return;
+      e.preventDefault();
+      n = Math.min(4, Math.max(0, n));
+      muoviStile(n); testoStile(n, true); sceltaStile(n);
+    });
+    muoviStile(i, true); stile.idx = -1; testoStile(i, false);   // primo disegno: nessuna animazione
+    return;
+  }
+  if(!stile.drag && stile.idx !== i){ muoviStile(i); testoStile(i, true); }
 }
 // Ordine alfabetico italiano per le tendine (gli accenti non contano, i numeri si confrontano come numeri: "718" prima di "911")
 const COLLATORE = new Intl.Collator('it', { numeric:true, sensitivity:'base' });
@@ -1217,14 +1315,16 @@ function computeAdjusted(azione, sintomo){
     }
   }
 
-  if(state.preferenza && state.preferenza!=='neutro' && sintomo && (sintomo==='sottosterzo' || sintomo==='sovrasterzo')){
-    const vuoleSovrasterzo = state.preferenza==='aggressivo';   // sicuro = stabile (piu sottosterzo), aggressivo = auto che ruota (piu sovrasterzo)
+  const prefStile = PREFERENZE.find(p=>p.id===state.preferenza);
+  if(prefStile && prefStile.verso !== 0 && sintomo && (sintomo==='sottosterzo' || sintomo==='sovrasterzo')){
+    // sicuro/prudente = auto stabile (più sottosterzo), grintoso/aggressivo = auto che ruota (più sovrasterzo); le posizioni estreme spostano di 2 livelli, le intermedie di 1
+    const vuoleSovrasterzo = prefStile.verso > 0, n = Math.abs(prefStile.verso);
     if(sintomo==='sottosterzo'){
-      if(vuoleSovrasterzo){ levelShift += 1; notes.push({text:'spinge verso la tua preferenza di guida', tipo:'preferenza'}); }
-      else { levelShift -= 1; notes.push({text:'in linea con la tua preferenza di guida', tipo:'preferenza'}); }
+      if(vuoleSovrasterzo){ levelShift += n; notes.push({text:'spinge verso la tua preferenza di guida', tipo:'preferenza'}); }
+      else { levelShift -= n; notes.push({text:'in linea con la tua preferenza di guida', tipo:'preferenza'}); }
     } else {
-      if(vuoleSovrasterzo){ levelShift -= 1; notes.push({text:'in linea con la tua preferenza di guida', tipo:'preferenza'}); }
-      else { levelShift += 1; notes.push({text:'spinge verso la tua preferenza di guida', tipo:'preferenza'}); }
+      if(vuoleSovrasterzo){ levelShift -= n; notes.push({text:'in linea con la tua preferenza di guida', tipo:'preferenza'}); }
+      else { levelShift += n; notes.push({text:'spinge verso la tua preferenza di guida', tipo:'preferenza'}); }
     }
   }
 
@@ -2234,7 +2334,7 @@ function renderResults(){
   if(state.pista) chips.push('<span class="chip">'+escapeHtml(state.pista)+'</span>');
   const autoInfo = getAutoInfo(state.auto);
   if(autoInfo) chips.push('<span class="chip">'+escapeHtml(autoInfo.nome || ('Motore ' + autoInfo.layout))+'</span>');
-  if(state.preferenza && state.preferenza!=='neutro') chips.push('<span class="chip">Preferenza: '+escapeHtml(state.preferenza)+'</span>');
+  if(state.preferenza && state.preferenza!=='neutro') chips.push('<span class="chip">Preferenza: '+escapeHtml((PREFERENZE.find(p=>p.id===state.preferenza) || {label:state.preferenza}).label.toLowerCase())+'</span>');
   if(sintomo==='sottosterzo' || sintomo==='sovrasterzo'){
     chips.push('<span class="chip sym-'+sintomo+'">'+sintomo+'</span>');
   }
@@ -2379,7 +2479,7 @@ function renderResults(){
       noteLimite.push(...notePista.map(n => n.testo));
       html += '<div class="azione'+((a.facoltativa || tuttiBloccati)?' facoltativa':'')+(a.sconsigliata?' sconsigliata':'')+'" data-chiave="'+escapeHtml(chiaveAzione(a))+'">';
       html += '  <div class="azione-main">';
-      const conSimbolo = modoPriorita && a.livello >= 1 && a.livello <= 3;
+      const conSimbolo = modoPriorita && a.livello >= 1 && a.livello <= 4;   // la priorità 4 ha lo stesso simbolo in azzurro
       html += '    <div class="azione-testo'+(conSimbolo?' con-prio':'')+'">'+(conSimbolo ? iconaPriorita(a.livello) : '')+escapeHtml(a.testo)+'</div>';
       if(!a.senza_percentuale){
         html += '    <div class="azione-meta">';
